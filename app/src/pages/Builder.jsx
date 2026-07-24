@@ -3,11 +3,15 @@ import MainContainer from "../components/layouts/MainContainer";
 import MainLayoutNavbar from "../components/layouts/MainLayoutNavbar";
 import LabelInput from "../components/ui/LabelInput";
 import SectionHeader from "../components/ui/SectionHeader";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import ClassicTemplate from "../components/templates/ClassicTemplate";
 import GovernmentTemplate from "../components/templates/GovernmentTemplate";
 import DiasporaTemplate from "../components/templates/DiasporaTemplate";
 import useCvStore from "../store/useCvStore";
+import { setPath } from "../utils/setPath";
+import { getPath } from "../utils/getPath";
+import NextPrevButton from "../components/ui/NextPrevButton";
+import { stepLabels } from "../utils/stepLabels";
+import { StepProgress } from "../components/ui/StepProgress";
 
 const initialFormData = {
   personal: {
@@ -44,31 +48,7 @@ const initialFormData = {
   reference: { name: "", relationship: "", contact: "" },
 };
 
-const stepLabels = [
-  "Personal info",
-  "Background",
-  "Experience",
-  "Final details",
-];
 const lastStep = stepLabels.length - 1;
-
-function getPath(obj, path) {
-  return path
-    .split(".")
-    .reduce((acc, key) => (acc ? acc[key] : undefined), obj);
-}
-
-function setPath(obj, path, value) {
-  const keys = path.split(".");
-  const next = { ...obj };
-  let curr = next;
-  keys.slice(0, -1).forEach((key) => {
-    curr[key] = { ...curr[key] };
-    curr = curr[key];
-  });
-  curr[keys[keys.length - 1]] = value;
-  return next;
-}
 
 function Builder() {
   const [pos, setPos] = useState(0);
@@ -102,35 +82,12 @@ function Builder() {
 
       <div className="w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row gap-8 md:gap-10 px-6 md:px-12 lg:px-20 py-8 md:py-12">
         <div className="flex flex-col items-start gap-2 w-full flex-1 min-w-0">
-          <UserForm onSubmit={handleSubmit}>
-            <StepProgress pos={pos} />
-
-            {pos === 0 && <PersonalInfo field={field} />}
-            {pos === 1 && (
-              <>
-                <Objective field={field} />
-                <Education field={field} />
-              </>
-            )}
-            {pos === 2 && (
-              <>
-                <Experience field={field} />
-                <Skills field={field} />
-              </>
-            )}
-            {pos === 3 && (
-              <>
-                <Language field={field} />
-                <Reference field={field} />
-              </>
-            )}
-
-            <NextPrevButton
-              pos={pos}
-              setPos={setPos}
-              isLast={pos === lastStep}
-            />
-          </UserForm>
+          <UserForm
+            onSubmit={handleSubmit}
+            pos={pos}
+            field={field}
+            setPos={setPos}
+          />
         </div>
 
         <div className="w-full md:w-105 lg:w-120 shrink-0 md:sticky md:top-24 md:self-start">
@@ -144,71 +101,32 @@ function Builder() {
   );
 }
 
-function StepProgress({ pos }) {
-  return (
-    <div className="w-full flex items-center gap-2 mb-4">
-      {stepLabels.map((label, i) => (
-        <div key={label} className="flex-1 flex flex-col gap-1.5">
-          <div
-            className={`h-1.5 rounded-full transition-colors duration-300 ${
-              i <= pos ? "bg-primary-500" : "bg-gray-200"
-            }`}
-          />
-          <span
-            className={`hidden sm:block text-xs font-medium truncate ${
-              i === pos ? "text-primary-600" : "text-gray-400"
-            }`}
-          >
-            {label}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function NextPrevButton({ pos, setPos, isLast }) {
-  return (
-    <div className="flex items-center justify-between w-full mt-4 pt-4 border-t border-gray-100">
-      <button
-        type="button"
-        onClick={() => setPos((p) => p - 1)}
-        disabled={pos === 0}
-        className="flex items-center gap-1 text-sm sm:text-base font-semibold px-3 py-2 rounded-lg text-gray-700
-        hover:bg-primary-100 hover:text-primary-600 transition-colors duration-200
-        disabled:opacity-40 disabled:pointer-events-none"
-      >
-        <ChevronLeft size={20} />
-        <span>Previous</span>
-      </button>
-
-      {isLast ? (
-        <button
-          type="submit"
-          className="rounded-full bg-primary-500 px-5 py-2.5 text-sm sm:text-base font-medium
-          text-white transition-colors hover:bg-primary-600 cursor-pointer"
-        >
-          Submit
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setPos((p) => p + 1)}
-          className="flex items-center gap-1 text-sm sm:text-base font-semibold px-3 py-2 rounded-lg text-gray-700
-          hover:bg-primary-100 hover:text-primary-600 transition-colors duration-200"
-        >
-          <span>Next</span>
-          <ChevronRight size={20} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-function UserForm({ children, onSubmit }) {
+function UserForm({ field, onSubmit, pos, setPos }) {
   return (
     <form onSubmit={onSubmit} className="w-full flex flex-col gap-1">
-      {children}
+      <StepProgress pos={pos} />
+
+      {pos === 0 && <PersonalInfo field={field} />}
+      {pos === 1 && (
+        <>
+          <Objective field={field} />
+          <Education field={field} />
+        </>
+      )}
+      {pos === 2 && (
+        <>
+          <Experience field={field} />
+          <Skills field={field} />
+        </>
+      )}
+      {pos === 3 && (
+        <>
+          <Language field={field} />
+          <Reference field={field} />
+        </>
+      )}
+
+      <NextPrevButton pos={pos} setPos={setPos} isLast={pos === lastStep} />
     </form>
   );
 }
