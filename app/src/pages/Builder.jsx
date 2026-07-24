@@ -5,6 +5,9 @@ import LabelInput from "../components/ui/LabelInput";
 import SectionHeader from "../components/ui/SectionHeader";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ClassicTemplate from "../components/templates/ClassicTemplate";
+import GovernmentTemplate from "../components/templates/GovernmentTemplate";
+import DiasporaTemplate from "../components/templates/DiasporaTemplate";
+import useCvStore from "../store/useCvStore";
 
 const initialFormData = {
   personal: {
@@ -70,6 +73,7 @@ function setPath(obj, path, value) {
 function Builder() {
   const [pos, setPos] = useState(0);
   const [formData, setFormData] = useState(initialFormData);
+  const templateKey = useCvStore((state) => state.templateKey);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -130,7 +134,10 @@ function Builder() {
         </div>
 
         <div className="w-full md:w-105 lg:w-120 shrink-0 md:sticky md:top-24 md:self-start">
-          <ClassicTemplate />
+          {templateKey === "classic" && <ClassicTemplate />}
+
+          {templateKey === "government" && <GovernmentTemplate />}
+          {templateKey === "diaspora" && <DiasporaTemplate />}
         </div>
       </div>
     </MainContainer>

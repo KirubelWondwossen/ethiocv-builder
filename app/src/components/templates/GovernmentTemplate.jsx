@@ -1,4 +1,97 @@
-import { sampleCV } from "./sampleCV";
+// import { sampleCV } from "./sampleCV";
+
+const sampleCV = {
+  personal: {
+    fullName: "Meseret Bekele",
+    email: "meseret.bekele@example.com",
+    phone: "+251 911 234 567",
+    address: "Hawassa, Ethiopia",
+    age: 29,
+    placeOfBirth: "Debre Markos",
+    dateOfBirth: "1997-08-15",
+    dobEC: "1989-12-07",
+    sex: "Female",
+    nationality: "Ethiopian",
+    maritalStatus: "Single",
+  },
+
+  objective:
+    "To obtain a civil service position where I can apply my education, administrative skills, and commitment to public service for the benefit of the organization and the community.",
+
+  education: [
+    {
+      institution: "Addis Ababa University",
+      certificate: "BSc",
+      field: "Information Systems",
+      place: "Addis Ababa",
+      yearEC: "2009 - 2012 E.C.",
+    },
+    {
+      institution: "Ethiopian Civil Service University",
+      certificate: "Diploma",
+      field: "Public Administration",
+      place: "Addis Ababa",
+      yearEC: "2013 E.C.",
+    },
+  ],
+
+  experience: [
+    {
+      company: "Ministry of Innovation and Technology",
+      role: "ICT Officer",
+      startDate: "2021",
+      endDate: "Present",
+      description:
+        "Provide technical support, maintain office systems, and prepare digital reports for government departments.",
+    },
+  ],
+
+  skills: {
+    technical: [
+      "Microsoft Office",
+      "Database Management",
+      "Computer Maintenance",
+      "Internet & Email",
+      "Data Entry",
+    ],
+    soft: [
+      "Communication",
+      "Teamwork",
+      "Problem Solving",
+      "Leadership",
+      "Time Management",
+    ],
+  },
+
+  languages: [
+    {
+      name: "Amharic",
+      speaking: "Excellent",
+      reading: "Excellent",
+      writing: "Excellent",
+    },
+    {
+      name: "English",
+      speaking: "Very Good",
+      reading: "Very Good",
+      writing: "Good",
+    },
+    {
+      name: "Afaan Oromo",
+      speaking: "Good",
+      reading: "Fair",
+      writing: "Fair",
+    },
+  ],
+
+  references: [
+    {
+      name: "Alemayehu Tadesse",
+      relationship: "Department Head",
+      contact: "+251 911 987 654",
+    },
+  ],
+};
 
 // Civil service style CV: numbered personal-info fields and a bordered
 // education table. @container-based so the info grid collapses to one
