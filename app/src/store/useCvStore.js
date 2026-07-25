@@ -2,7 +2,9 @@ import { create } from "zustand";
 
 const initialData = {
   personal: {
-    fullName: "",
+    firstName: "",
+    middleName: "",
+    lastName: "",
     email: "",
     phone: "",
     address: "",

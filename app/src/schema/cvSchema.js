@@ -5,7 +5,9 @@ import { z } from "zod";
 // Classic/Diaspora users never get blocked by fields they don't need,
 // while still being fillable in advance in case of a template switch.
 export const personalSchema = z.object({
-  fullName: z.string().min(2, "Full name is required"),
+  firstName: z.string().min(1, "First name is required"),
+  middleName: z.string().optional(),
+  lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Enter a valid email address"),
   phone: z.string().min(7, "Enter a valid phone number"),
   address: z.string().min(2, "Address is required"),
