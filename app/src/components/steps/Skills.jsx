@@ -1,7 +1,25 @@
 import SectionHeader from "../ui/SectionHeader";
 import LabelInput from "../ui/LabelInput";
+import useCvStore from "../../store/useCvStore";
 
-function Skills({ field }) {
+// technical/soft are arrays of strings in the schema. Simplest input for
+// this is a comma-separated text field that splits into an array on
+// change — a proper tag/chip input would read nicer but is more to build;
+// this is the fast version, swap later if you want the chip UI.
+function arrayToText(arr = []) {
+  return arr.join(", ");
+}
+function textToArray(text) {
+  return text
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function Skills({ errors = {} }) {
+  const skills = useCvStore((state) => state.data.skills);
+  const updateSkills = useCvStore((state) => state.updateSkills);
+
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Skills</SectionHeader>
@@ -9,12 +27,20 @@ function Skills({ field }) {
         <LabelInput
           label="Technical skills"
           placeholder="e.g. Excel, AutoCAD, Data entry"
-          {...field("skills.technical")}
+          name="technical"
+          value={arrayToText(skills.technical)}
+          onChange={(e) =>
+            updateSkills({ technical: textToArray(e.target.value) })
+          }
+          error={errors.skills?.technical?._errors?.[0]}
         />
         <LabelInput
           label="Soft skills"
           placeholder="e.g. Communication, Teamwork"
-          {...field("skills.soft")}
+          name="soft"
+          value={arrayToText(skills.soft)}
+          onChange={(e) => updateSkills({ soft: textToArray(e.target.value) })}
+          error={errors.skills?.soft?._errors?.[0]}
         />
       </div>
     </div>
