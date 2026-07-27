@@ -10,16 +10,19 @@ export default function LabelInput({
   children,
   className = "",
   id,
+  error,
   ...props
 }) {
   const generatedId = useId();
   const inputId = id || generatedId;
 
   const fieldClasses =
-    "border rounded-lg shadow-sm outline-none border-gray-300 bg-white text-gray-800 " +
-    "placeholder:text-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 " +
-    "transition-colors duration-200 px-3 py-2 text-sm sm:text-base w-full " +
-    "disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed";
+    "border rounded-lg shadow-sm outline-none bg-white text-gray-800 " +
+    "placeholder:text-gray-400 transition-colors duration-200 px-3 py-2 text-sm sm:text-base w-full " +
+    "disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed " +
+    (error
+      ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+      : "border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-100");
 
   return (
     <div
@@ -38,6 +41,7 @@ export default function LabelInput({
           <select
             id={inputId}
             required={required}
+            aria-invalid={!!error}
             className={`${fieldClasses} appearance-none pr-9 cursor-pointer`}
             {...props}
           >
@@ -55,6 +59,7 @@ export default function LabelInput({
           id={inputId}
           required={required}
           rows={rows}
+          aria-invalid={!!error}
           className={`${fieldClasses} resize-y`}
           {...props}
         />
@@ -64,10 +69,13 @@ export default function LabelInput({
         <input
           id={inputId}
           required={required}
+          aria-invalid={!!error}
           className={fieldClasses}
           {...props}
         />
       )}
+
+      {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
     </div>
   );
 }
