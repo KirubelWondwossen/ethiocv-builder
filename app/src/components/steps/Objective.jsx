@@ -1,7 +1,11 @@
 import SectionHeader from "../ui/SectionHeader";
 import LabelInput from "../ui/LabelInput";
+import useCvStore from "../../store/useCvStore";
 
-function Objective({ field }) {
+function Objective({ errors = {} }) {
+  const objective = useCvStore((state) => state.data.objective);
+  const setObjective = useCvStore((state) => state.setObjective);
+
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Objective</SectionHeader>
@@ -9,7 +13,10 @@ function Objective({ field }) {
         label="Professional summary"
         textarea
         rows={5}
-        {...field("objective")}
+        name="objective"
+        value={objective ?? ""}
+        onChange={(e) => setObjective(e.target.value)}
+        error={errors.objective?.[0]}
       />
     </div>
   );
