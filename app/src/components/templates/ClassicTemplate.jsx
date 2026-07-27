@@ -113,7 +113,19 @@ const sampleCV = {
     },
   ],
 };
+import { EmptyNote } from "../../utils/EmptyNote";
+import { isBlank } from "../../utils/isBlank";
+import { hasEntries } from "../../utils/hasEntries";
+import { joinNonBlank } from "../../utils/joinNonBlank";
+import { getFullName } from "../../utils/getFullName";
 
+// Private-sector style CV: prose sections, monochrome with a single emerald
+// accent, no photo. Wrapped in @container so it adapts to panel width
+// (react-resizable-panels), not viewport width.
+//
+// Only uses fields common to all templates — no age/placeOfBirth/sex/
+// nationality/maritalStatus/dobEC, which are Government-specific and
+// simply don't apply to this template's format.
 export default function ClassicTemplate({ data = sampleCV }) {
   const {
     personal,
@@ -125,80 +137,120 @@ export default function ClassicTemplate({ data = sampleCV }) {
     references,
   } = data;
 
+  const fullName = getFullName(personal);
+  const contactLine = joinNonBlank([
+    personal.phone,
+    personal.email,
+    personal.address,
+  ]);
+
   return (
     <div className="@container w-full">
       <div className="mx-auto max-w-180 bg-white p-4 @sm:p-6 @lg:p-8 text-gray-900 font-sans text-xs @sm:text-sm leading-relaxed">
         <header className="border-b-2 border-emerald-700 pb-3 mb-5">
-          <h1 className="text-lg @sm:text-xl @lg:text-2xl font-semibold wrap-break-words">
-            {personal.fullName}
+          <h1 className="text-lg @sm:text-xl @lg:text-2xl font-semibold wrap-break-word">
+            {isBlank(fullName) ? (
+              <span className="text-gray-400">Your Name</span>
+            ) : (
+              fullName
+            )}
           </h1>
-          <p className="text-gray-600 mt-1 flex flex-wrap gap-x-2">
-            <span>{personal.phone}</span>
-            <span className="hidden @sm:inline">·</span>
-            <span className="break-all">{personal.email}</span>
-            <span className="hidden @sm:inline">·</span>
-            <span>{personal.address}</span>
-          </p>
+          {contactLine && (
+            <p className="text-gray-600 mt-1 wrap-break-word">{contactLine}</p>
+          )}
         </header>
 
         <Section title="Professional objective">
-          <p>{objective}</p>
+          {isBlank(objective) ? (
+            <EmptyNote>Add a short professional summary.</EmptyNote>
+          ) : (
+            <p>{objective}</p>
+          )}
         </Section>
 
         <Section title="Education">
-          {education.map((ed, i) => (
-            <div key={i} className="mb-2">
-              <p className="font-medium">
-                {ed.certificate}, {ed.field}
-              </p>
-              <p className="text-gray-600">
-                {ed.institution}, {ed.place} — {ed.yearEC}
-              </p>
-            </div>
-          ))}
+          {hasEntries(education) ? (
+            education.map((ed, i) => (
+              <div key={i} className="mb-2">
+                <p className="font-medium">
+                  {ed.certificate || "Certificate"},{" "}
+                  {ed.field || "Field of study"}
+                </p>
+                <p className="text-gray-600">
+                  {ed.institution || "Institution"}, {ed.place || "Place"} —{" "}
+                  {ed.yearEC || "Year"}
+                </p>
+              </div>
+            ))
+          ) : (
+            <EmptyNote>No education added yet.</EmptyNote>
+          )}
         </Section>
 
         <Section title="Experience">
-          {experience.map((exp, i) => (
-            <div key={i} className="mb-3">
-              <p className="font-medium">
-                {exp.role}, {exp.company}
-              </p>
-              <p className="text-gray-500 text-[11px] @sm:text-xs mb-1">
-                {exp.startDate} — {exp.endDate}
-              </p>
-              <p>{exp.description}</p>
-            </div>
-          ))}
+          {hasEntries(experience) ? (
+            experience.map((exp, i) => (
+              <div key={i} className="mb-3">
+                <p className="font-medium">
+                  {exp.role || "Role"}, {exp.company || "Company"}
+                </p>
+                <p className="text-gray-500 text-[11px] @sm:text-xs mb-1">
+                  {exp.startDate || "Start"} — {exp.endDate || "End"}
+                </p>
+                {!isBlank(exp.description) && <p>{exp.description}</p>}
+              </div>
+            ))
+          ) : (
+            <EmptyNote>No work experience added yet.</EmptyNote>
+          )}
         </Section>
 
         <Section title="Skills">
-          <p className="wrap-break-words">
-            <span className="font-medium">Technical: </span>
-            {skills.technical.join(", ")}
-          </p>
-          <p className="wrap-break-words">
-            <span className="font-medium">Soft skills: </span>
-            {skills.soft.join(", ")}
-          </p>
+          {hasEntries(skills?.technical) || hasEntries(skills?.soft) ? (
+            <>
+              {hasEntries(skills.technical) && (
+                <p className="wrap-break-word">
+                  <span className="font-medium">Technical: </span>
+                  {skills.technical.join(", ")}
+                </p>
+              )}
+              {hasEntries(skills.soft) && (
+                <p className="wrap-break-word">
+                  <span className="font-medium">Soft skills: </span>
+                  {skills.soft.join(", ")}
+                </p>
+              )}
+            </>
+          ) : (
+            <EmptyNote>No skills added yet.</EmptyNote>
+          )}
         </Section>
 
         <Section title="Languages">
-          <div className="flex flex-col @sm:flex-row @sm:flex-wrap gap-x-6 gap-y-1">
-            {languages.map((lang, i) => (
-              <p key={i}>
-                {lang.name} — {lang.speaking}
-              </p>
-            ))}
-          </div>
+          {hasEntries(languages) ? (
+            <div className="flex flex-col @sm:flex-row @sm:flex-wrap gap-x-6 gap-y-1">
+              {languages.map((lang, i) => (
+                <p key={i}>
+                  {lang.name || "Language"} — {lang.speaking || "Level"}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <EmptyNote>No languages added yet.</EmptyNote>
+          )}
         </Section>
 
         <Section title="References">
-          {references.map((ref, i) => (
-            <p key={i} className="wrap-break-words">
-              {ref.name}, {ref.relationship} — {ref.contact}
-            </p>
-          ))}
+          {hasEntries(references) ? (
+            references.map((ref, i) => (
+              <p key={i} className="wrap-break-word">
+                {ref.name || "Name"}, {ref.relationship || "Relationship"} —{" "}
+                {ref.contact || "Contact"}
+              </p>
+            ))
+          ) : (
+            <EmptyNote>No references added yet.</EmptyNote>
+          )}
         </Section>
       </div>
     </div>

@@ -92,13 +92,32 @@ const sampleCV = {
     },
   ],
 };
+import { EmptyNote } from "../../utils/EmptyNote";
+import { isBlank } from "../../utils/isBlank";
+import { hasEntries } from "../../utils/hasEntries";
+import { getFullName } from "../../utils/getFullName";
 
 // Civil service style CV: numbered personal-info fields and a bordered
 // education table. @container-based so the info grid collapses to one
-// column and tables scroll horizontally at narrow panel widths, instead
-// of squeezing columns unreadably thin.
+// column and tables scroll horizontally at narrow panel widths.
+//
+// This is the one template that uses the Government-only fields (age,
+// placeOfBirth, dobEC, sex, nationality, maritalStatus) — Classic and
+// Diaspora simply never read them. Blank optional fields are filtered
+// out of the info grid rather than shown as "Age: " with nothing after it.
 export default function GovernmentTemplate({ data = sampleCV }) {
   const { personal, education, skills, languages } = data;
+
+  const infoRows = [
+    ["Full name", getFullName(personal)],
+    ["Age", personal.age],
+    ["Sex", personal.sex],
+    ["Place of birth", personal.placeOfBirth],
+    ["Date of birth (E.C.)", personal.dobEC],
+    ["Nationality", personal.nationality],
+    ["Marital status", personal.maritalStatus],
+    ["Phone", personal.phone],
+  ].filter(([, value]) => !isBlank(value));
 
   return (
     <div className="@container w-full">
@@ -108,82 +127,92 @@ export default function GovernmentTemplate({ data = sampleCV }) {
         </h1>
 
         <Field n="1" label="Personal information">
-          <InfoGrid
-            rows={[
-              ["Full name", personal.fullName],
-              ["Age", personal.age],
-              ["Sex", personal.sex],
-              ["Place of birth", personal.placeOfBirth],
-              ["Date of birth (E.C.)", personal.dobEC],
-              ["Nationality", personal.nationality],
-              ["Marital status", personal.maritalStatus],
-              ["Phone", personal.phone],
-            ]}
-          />
+          {infoRows.length > 0 ? (
+            <InfoGrid rows={infoRows} />
+          ) : (
+            <EmptyNote>Fill in your personal information.</EmptyNote>
+          )}
         </Field>
 
         <Field n="2" label="Educational background">
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full min-w-120 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
-              <thead>
-                <tr className="bg-emerald-50">
-                  <Th>Year (E.C.)</Th>
-                  <Th>Institution</Th>
-                  <Th>Place</Th>
-                  <Th>Field of study</Th>
-                  <Th>Certificate</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {education.map((ed, i) => (
-                  <tr key={i}>
-                    <Td>{ed.yearEC}</Td>
-                    <Td>{ed.institution}</Td>
-                    <Td>{ed.place}</Td>
-                    <Td>{ed.field}</Td>
-                    <Td>{ed.certificate}</Td>
+          {hasEntries(education) ? (
+            <div className="overflow-x-auto -mx-1 px-1">
+              <table className="w-full min-w-120 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
+                <thead>
+                  <tr className="bg-emerald-50">
+                    <Th>Year (E.C.)</Th>
+                    <Th>Institution</Th>
+                    <Th>Place</Th>
+                    <Th>Field of study</Th>
+                    <Th>Certificate</Th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {education.map((ed, i) => (
+                    <tr key={i}>
+                      <Td>{ed.yearEC}</Td>
+                      <Td>{ed.institution}</Td>
+                      <Td>{ed.place}</Td>
+                      <Td>{ed.field}</Td>
+                      <Td>{ed.certificate}</Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyNote>No education added yet.</EmptyNote>
+          )}
         </Field>
 
         <Field n="3" label="Qualifications">
-          <p>
-            {education[0]?.certificate} in {education[0]?.field}
-          </p>
+          {hasEntries(education) ? (
+            <p>
+              {education[0].certificate || "Certificate"} in{" "}
+              {education[0].field || "field of study"}
+            </p>
+          ) : (
+            <EmptyNote>Add education to see your qualifications.</EmptyNote>
+          )}
         </Field>
 
         <Field n="4" label="Language skills">
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full min-w-90 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
-              <thead>
-                <tr className="bg-emerald-50">
-                  <Th>Language</Th>
-                  <Th>Speaking</Th>
-                  <Th>Reading</Th>
-                  <Th>Writing</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {languages.map((lang, i) => (
-                  <tr key={i}>
-                    <Td>{lang.name}</Td>
-                    <Td>{lang.speaking}</Td>
-                    <Td>{lang.reading}</Td>
-                    <Td>{lang.writing}</Td>
+          {hasEntries(languages) ? (
+            <div className="overflow-x-auto -mx-1 px-1">
+              <table className="w-full min-w-90 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
+                <thead>
+                  <tr className="bg-emerald-50">
+                    <Th>Language</Th>
+                    <Th>Speaking</Th>
+                    <Th>Reading</Th>
+                    <Th>Writing</Th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {languages.map((lang, i) => (
+                    <tr key={i}>
+                      <Td>{lang.name}</Td>
+                      <Td>{lang.speaking}</Td>
+                      <Td>{lang.reading}</Td>
+                      <Td>{lang.writing}</Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyNote>No languages added yet.</EmptyNote>
+          )}
         </Field>
 
         <Field n="5" label="Skills">
-          <p className="wrap-break-words">
-            {[...skills.technical, ...skills.soft].join(", ")}
-          </p>
+          {hasEntries(skills?.technical) || hasEntries(skills?.soft) ? (
+            <p className="wrap-break-word">
+              {[...(skills.technical ?? []), ...(skills.soft ?? [])].join(", ")}
+            </p>
+          ) : (
+            <EmptyNote>No skills added yet.</EmptyNote>
+          )}
         </Field>
       </div>
     </div>
@@ -205,7 +234,7 @@ function InfoGrid({ rows }) {
   return (
     <div className="grid grid-cols-1 @sm:grid-cols-2 gap-x-6 gap-y-1 mt-1">
       {rows.map(([label, value], i) => (
-        <p key={i} className="wrap-break-words">
+        <p key={i} className="wrap-break-word">
           <span className="text-gray-600">{label}: </span>
           <span className="font-medium">{value}</span>
         </p>

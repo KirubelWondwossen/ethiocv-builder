@@ -117,85 +117,142 @@ const sampleCV = {
 // International/diaspora style CV: two-column sidebar layout on wide
 // panels, stacking to a single column on narrow ones (@container-based,
 // so it responds to the actual panel width from react-resizable-panels).
-
+import { EmptyNote } from "../../utils/EmptyNote";
+import { isBlank } from "../../utils/isBlank";
+import { hasEntries } from "../../utils/hasEntries";
+import { joinNonBlank } from "../../utils/joinNonBlank";
+import { getFullName } from "../../utils/getFullName";
+// International/diaspora style CV: two-column sidebar layout on wide
+// panels, stacking to a single column on narrow ones. Uses only the
+// fields common to all templates, same as Classic — no Government-only
+// personal fields here.
 export default function DiasporaTemplate({ data = sampleCV }) {
   const { personal, objective, education, experience, skills, languages } =
     data;
+
+  const fullName = getFullName(personal);
 
   return (
     <div className="@container w-full">
       <div className="mx-auto max-w-180 bg-white text-gray-900 font-sans text-xs @sm:text-sm leading-relaxed grid grid-cols-1 @md:grid-cols-3">
         <aside className="@md:col-span-1 bg-emerald-800 text-white p-5 @sm:p-6">
           <div className="w-12 h-12 @sm:w-14 @sm:h-14 rounded-full bg-emerald-600 mb-4" />
-          <h1 className="text-base @sm:text-lg font-semibold leading-tight mb-4 wrap-break-words">
-            {personal.fullName}
+          <h1 className="text-base @sm:text-lg font-semibold leading-tight mb-4 wrap-break-word">
+            {isBlank(fullName) ? (
+              <span className="text-emerald-300">Your Name</span>
+            ) : (
+              fullName
+            )}
           </h1>
 
           <SidebarSection title="Contact">
-            <p className="text-emerald-100 text-[11px] @sm:text-xs break-all">
-              {personal.phone}
-            </p>
-            <p className="text-emerald-100 text-[11px] @sm:text-xs break-all">
-              {personal.email}
-            </p>
-            <p className="text-emerald-100 text-[11px] @sm:text-xs wrap-break-words">
-              {personal.address}
-            </p>
+            {personal.phone && (
+              <p className="text-emerald-100 text-[11px] @sm:text-xs break-all">
+                {personal.phone}
+              </p>
+            )}
+            {personal.email && (
+              <p className="text-emerald-100 text-[11px] @sm:text-xs break-all">
+                {personal.email}
+              </p>
+            )}
+            {personal.address && (
+              <p className="text-emerald-100 text-[11px] @sm:text-xs wrap-break-word">
+                {personal.address}
+              </p>
+            )}
+            {joinNonBlank([
+              personal.phone,
+              personal.email,
+              personal.address,
+            ]) === "" && (
+              <p className="text-emerald-300 text-[11px] @sm:text-xs italic">
+                Add your contact info.
+              </p>
+            )}
           </SidebarSection>
 
           <SidebarSection title="Skills">
-            {skills.technical.map((s, i) => (
-              <p
-                key={i}
-                className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5 wrap-break-words"
-              >
-                {s}
+            {hasEntries(skills?.technical) ? (
+              skills.technical.map((s, i) => (
+                <p
+                  key={i}
+                  className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5 wrap-break-word"
+                >
+                  {s}
+                </p>
+              ))
+            ) : (
+              <p className="text-emerald-300 text-[11px] @sm:text-xs italic">
+                No skills added yet.
               </p>
-            ))}
+            )}
           </SidebarSection>
 
           <SidebarSection title="Languages">
-            {languages.map((lang, i) => (
-              <p
-                key={i}
-                className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5"
-              >
-                {lang.name} — {lang.speaking}
+            {hasEntries(languages) ? (
+              languages.map((lang, i) => (
+                <p
+                  key={i}
+                  className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5"
+                >
+                  {lang.name || "Language"} — {lang.speaking || "Level"}
+                </p>
+              ))
+            ) : (
+              <p className="text-emerald-300 text-[11px] @sm:text-xs italic">
+                No languages added yet.
               </p>
-            ))}
+            )}
           </SidebarSection>
         </aside>
 
         <main className="@md:col-span-2 p-5 @sm:p-6">
           <Section title="Summary">
-            <p>{objective}</p>
+            {isBlank(objective) ? (
+              <EmptyNote>Add a short professional summary.</EmptyNote>
+            ) : (
+              <p>{objective}</p>
+            )}
           </Section>
 
           <Section title="Experience">
-            {experience.map((exp, i) => (
-              <div key={i} className="mb-3">
-                <p className="font-medium">{exp.role}</p>
-                <p className="text-gray-500 text-[11px] @sm:text-xs mb-1 wrap-break-words">
-                  {exp.company} · {exp.startDate} — {exp.endDate}
-                </p>
-                <ul className="list-disc list-inside text-gray-700">
-                  <li>{exp.description}</li>
-                </ul>
-              </div>
-            ))}
+            {hasEntries(experience) ? (
+              experience.map((exp, i) => (
+                <div key={i} className="mb-3">
+                  <p className="font-medium">{exp.role || "Role"}</p>
+                  <p className="text-gray-500 text-[11px] @sm:text-xs mb-1 wrap-break-word">
+                    {exp.company || "Company"} · {exp.startDate || "Start"} —{" "}
+                    {exp.endDate || "End"}
+                  </p>
+                  {!isBlank(exp.description) && (
+                    <ul className="list-disc list-inside text-gray-700">
+                      <li>{exp.description}</li>
+                    </ul>
+                  )}
+                </div>
+              ))
+            ) : (
+              <EmptyNote>No work experience added yet.</EmptyNote>
+            )}
           </Section>
 
           <Section title="Education">
-            {education.map((ed, i) => (
-              <div key={i} className="mb-2">
-                <p className="font-medium">
-                  {ed.certificate}, {ed.field}
-                </p>
-                <p className="text-gray-500 text-[11px] @sm:text-xs wrap-break-words">
-                  {ed.institution} · {ed.yearEC}
-                </p>
-              </div>
-            ))}
+            {hasEntries(education) ? (
+              education.map((ed, i) => (
+                <div key={i} className="mb-2">
+                  <p className="font-medium">
+                    {ed.certificate || "Certificate"},{" "}
+                    {ed.field || "Field of study"}
+                  </p>
+                  <p className="text-gray-500 text-[11px] @sm:text-xs wrap-break-word">
+                    {ed.institution || "Institution"} · {ed.yearEC || "Year"}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <EmptyNote>No education added yet.</EmptyNote>
+            )}
           </Section>
         </main>
       </div>
