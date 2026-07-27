@@ -12,17 +12,31 @@ import Language from "../steps/Language";
 import Reference from "../steps/Reference";
 import useCvStore from "../../store/useCvStore";
 import { stepSchemas, getStepData } from "../../schema/stepSchemas";
+
 const lastStep = stepLabels.length - 1;
 
 function UserForm({ onSubmit, pos, setPos }) {
   const data = useCvStore((state) => state.data);
+  // Only show errors after the user has tried to advance at least once.
   const [attempted, setAttempted] = useState(false);
 
   const currentSchema = stepSchemas[pos];
   const currentData = getStepData(pos, data);
   const result = currentSchema.safeParse(currentData);
-  const fieldErrors =
-    attempted && !result.success ? result.error.flatten().fieldErrors : {};
+
+  // Step 0 (Personal) is all scalar fields — flatten() gives a simple
+  // { fieldName: [messages] } shape, which is all PersonalInfo needs.
+  //
+  // Steps 1–3 contain array fields (education/experience/languages/
+  // references) — flatten() can't express per-entry errors for those,
+  // so we use format() instead, which nests errors per array index
+  // (e.g. errors.education[0].institution._errors[0]).
+  const fieldErrors = (() => {
+    if (!attempted || result.success) return {};
+    return pos === 0
+      ? result.error.flatten().fieldErrors
+      : result.error.format();
+  })();
 
   const handleNext = () => {
     if (result.success) {

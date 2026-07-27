@@ -16,7 +16,9 @@ function Objective({ errors = {} }) {
         name="objective"
         value={objective ?? ""}
         onChange={(e) => setObjective(e.target.value)}
-        error={errors.objective?.[0]}
+        // errors here come from result.error.format() (see UserForm),
+        // since this step's schema also includes the education array.
+        error={errors.objective?._errors?.[0]}
       />
     </div>
   );
