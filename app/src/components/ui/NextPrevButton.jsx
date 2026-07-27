@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-function NextPrevButton({ pos, setPos, isLast }) {
+function NextPrevButton({ pos, setPos, onNext, isLast }) {
   return (
     <div className="flex items-center justify-between w-full mt-4 pt-4 border-t border-gray-100">
       <button
@@ -26,7 +26,7 @@ function NextPrevButton({ pos, setPos, isLast }) {
       ) : (
         <button
           type="button"
-          onClick={() => setPos((p) => p + 1)}
+          onClick={onNext}
           className="flex items-center gap-1 text-sm sm:text-base font-semibold px-3 py-2 rounded-lg text-gray-700
           hover:bg-primary-100 hover:text-primary-600 transition-colors duration-200"
         >
