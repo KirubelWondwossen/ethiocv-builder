@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useEffect, type ComponentType } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import MainContainer from "@/components/layouts/MainContainer";
 import { TemplateSelect } from "@/components/layouts/MainLayoutNavbar";
@@ -9,8 +10,8 @@ import Logo from "@/components/ui/Logo";
 import ClassicTemplate from "@/components/templates/ClassicTemplate";
 import GovernmentTemplate from "@/components/templates/GovernmentTemplate";
 import DiasporaTemplate from "@/components/templates/DiasporaTemplate";
-import useCvStore from "@/store/useCvStore";
-import type { CVData, TemplateKey } from "@/schema/cvSchema";
+import useCvStore, { useCvHydrated } from "@/store/useCvStore";
+import { cvSchema, type CVData, type TemplateKey } from "@/schema/cvSchema";
 
 const templateComponents: Record<
   TemplateKey,
@@ -22,9 +23,27 @@ const templateComponents: Record<
 };
 
 function DownloadPage() {
+  const router = useRouter();
+  const hydrated = useCvHydrated();
   const templateKey = useCvStore((state) => state.templateKey);
   const setTemplate = useCvStore((state) => state.setTemplate);
   const data = useCvStore((state) => state.data);
+
+  const isValid = hydrated
+    ? cvSchema.safeParse({
+        templateKey,
+        language: useCvStore.getState().language,
+        ...data,
+      }).success
+    : false;
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const result = cvSchema.safeParse(useCvStore.getState().getFullData());
+    if (!result.success) {
+      router.replace("/builder");
+    }
+  }, [hydrated, router]);
 
   const Template = templateComponents[templateKey] ?? ClassicTemplate;
 
@@ -85,7 +104,13 @@ function DownloadPage() {
 
         <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-6 shadow-sm">
           <div className="rounded-lg overflow-hidden shadow-md bg-white">
-            <Template data={data} />
+            {hydrated && isValid ? (
+              <Template data={data} />
+            ) : (
+              <div className="p-10 text-center text-sm text-gray-400">
+                Loading preview...
+              </div>
+            )}
           </div>
         </div>
       </main>

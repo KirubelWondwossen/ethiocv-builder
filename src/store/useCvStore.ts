@@ -1,4 +1,6 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type {
   CV,
   CVData,
@@ -7,28 +9,30 @@ import type {
   TemplateKey,
 } from "@/schema/cvSchema";
 
-const initialData: CVData = {
-  personal: {
-    firstName: "",
-    middleName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    address: "",
-    age: undefined,
-    placeOfBirth: "",
-    dobEC: "",
-    sex: undefined,
-    nationality: "",
-    maritalStatus: undefined,
-  },
-  objective: "",
-  education: [],
-  experience: [],
-  skills: { technical: [], soft: [] },
-  languages: [],
-  references: [],
-};
+function createInitialData(): CVData {
+  return {
+    personal: {
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      address: "",
+      age: undefined,
+      placeOfBirth: "",
+      dobEC: "",
+      sex: undefined,
+      nationality: "",
+      maritalStatus: undefined,
+    },
+    objective: "",
+    education: [],
+    experience: [],
+    skills: { technical: [], soft: [] },
+    languages: [],
+    references: [],
+  };
+}
 
 const steps = [
   "personal",
@@ -80,7 +84,10 @@ interface CvStore {
   ) => void;
   removeEntry: <K extends EntryField>(field: K, index: number) => void;
 
-  // --- full payload, ready for cvSchema.parse() before PDF/payment ---
+  // --- bulk data helpers ---
+  setData: (data: CVData) => void;
+
+  // --- full payload, ready for cvSchema.parse() ---
   getFullData: () => CV;
   reset: () => void;
 }
@@ -124,72 +131,97 @@ function removeEntryFromData<K extends EntryField>(
   } as CVData;
 }
 
-export const useCvStore = create<CvStore>()((set, get) => ({
-  templateKey: "classic",
-  language: "en",
-  currentStep: 0,
-  data: initialData,
-
-  // --- template & language ---
-  setTemplate: (key) => set({ templateKey: key }),
-  setLanguage: (lang) => set({ language: lang }),
-
-  // --- step navigation ---
-  steps,
-  nextStep: () =>
-    set((state) => ({
-      currentStep: Math.min(state.currentStep + 1, steps.length - 1),
-    })),
-  prevStep: () =>
-    set((state) => ({ currentStep: Math.max(state.currentStep - 1, 0) })),
-  goToStep: (index) => set({ currentStep: index }),
-
-  // --- personal info (single object, partial updates) ---
-  updatePersonal: (partial) =>
-    set((state) => ({
-      data: { ...state.data, personal: { ...state.data.personal, ...partial } },
-    })),
-
-  // --- objective (plain string) ---
-  setObjective: (text) =>
-    set((state) => ({ data: { ...state.data, objective: text } })),
-
-  // --- skills (technical/soft arrays) ---
-  updateSkills: (partial) =>
-    set((state) => ({
-      data: { ...state.data, skills: { ...state.data.skills, ...partial } },
-    })),
-
-  // --- generic array helpers, reused for education/experience/languages/references ---
-  addEntry: (field, entry) =>
-    set((state) => ({
-      data: addEntryToData(state.data, field, entry),
-    })),
-
-  updateEntry: (field, index, partial) =>
-    set((state) => ({
-      data: updateEntryInData(state.data, field, index, partial),
-    })),
-
-  removeEntry: (field, index) =>
-    set((state) => ({
-      data: removeEntryFromData(state.data, field, index),
-    })),
-
-  // --- full payload, ready for cvSchema.parse() before PDF/payment ---
-  getFullData: () => ({
-    templateKey: get().templateKey,
-    language: get().language,
-    ...get().data,
-  }),
-
-  reset: () =>
-    set({
+export const useCvStore = create<CvStore>()(
+  persist(
+    (set, get) => ({
       templateKey: "classic",
       language: "en",
       currentStep: 0,
-      data: initialData,
+      data: createInitialData(),
+
+      // --- template & language ---
+      setTemplate: (key) => set({ templateKey: key }),
+      setLanguage: (lang) => set({ language: lang }),
+
+      // --- step navigation ---
+      steps,
+      nextStep: () =>
+        set((state) => ({
+          currentStep: Math.min(state.currentStep + 1, steps.length - 1),
+        })),
+      prevStep: () =>
+        set((state) => ({ currentStep: Math.max(state.currentStep - 1, 0) })),
+      goToStep: (index) => set({ currentStep: index }),
+
+      // --- personal info (single object, partial updates) ---
+      updatePersonal: (partial) =>
+        set((state) => ({
+          data: {
+            ...state.data,
+            personal: { ...state.data.personal, ...partial },
+          },
+        })),
+
+      // --- objective (plain string) ---
+      setObjective: (text) =>
+        set((state) => ({ data: { ...state.data, objective: text } })),
+
+      // --- skills (technical/soft arrays) ---
+      updateSkills: (partial) =>
+        set((state) => ({
+          data: { ...state.data, skills: { ...state.data.skills, ...partial } },
+        })),
+
+      // --- generic array helpers, reused for education/experience/languages/references ---
+      addEntry: (field, entry) =>
+        set((state) => ({
+          data: addEntryToData(state.data, field, entry),
+        })),
+
+      updateEntry: (field, index, partial) =>
+        set((state) => ({
+          data: updateEntryInData(state.data, field, index, partial),
+        })),
+
+      removeEntry: (field, index) =>
+        set((state) => ({
+          data: removeEntryFromData(state.data, field, index),
+        })),
+
+      // --- bulk data helpers ---
+      setData: (data) => set({ data: structuredClone(data) }),
+
+      // --- full payload, ready for cvSchema.parse() ---
+      getFullData: () => ({
+        templateKey: get().templateKey,
+        language: get().language,
+        ...get().data,
+      }),
+
+      reset: () =>
+        set({
+          templateKey: "classic",
+          language: "en",
+          currentStep: 0,
+          data: createInitialData(),
+        }),
     }),
-}));
+    {
+      name: "ethiocv-draft",
+      partialize: (state) => ({
+        data: state.data,
+        templateKey: state.templateKey,
+      }),
+    },
+  ),
+);
+
+export function useCvHydrated() {
+  return useSyncExternalStore(
+    (onStoreChange) => useCvStore.persist.onFinishHydration(onStoreChange),
+    () => useCvStore.persist.hasHydrated(),
+    () => false,
+  );
+}
 
 export default useCvStore;

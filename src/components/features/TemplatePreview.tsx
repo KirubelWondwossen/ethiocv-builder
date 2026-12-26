@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import ClassicTemplate from "@/components/templates/ClassicTemplate";
 import GovernmentTemplate from "@/components/templates/GovernmentTemplate";
 import DiasporaTemplate from "@/components/templates/DiasporaTemplate";
-import useCvStore from "@/store/useCvStore";
+import useCvStore, { useCvHydrated } from "@/store/useCvStore";
 import type { CVData, TemplateKey } from "@/schema/cvSchema";
 
 const templateComponents: Record<
@@ -24,6 +24,7 @@ const templateLabels: Record<TemplateKey, string> = {
 };
 
 function TemplatePreview() {
+  const hydrated = useCvHydrated();
   const templateKey = useCvStore((state) => state.templateKey);
   const data = useCvStore((state) => state.data);
   const [open, setOpen] = useState(true);
@@ -62,10 +63,16 @@ function TemplatePreview() {
         </button>
       </div>
 
-      {(open || typeof window === "undefined") && (
+      {open && (
         <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-4 shadow-sm">
-          <div className="rounded-lg overflow-hidden shadow-md max-h-[75vh] overflow-y-auto">
-            <Template data={data} />
+          <div className="rounded-lg overflow-hidden shadow-md max-h-[75vh] overflow-y-auto bg-white">
+            {hydrated ? (
+              <Template data={data} />
+            ) : (
+              <div className="p-8 text-center text-sm text-gray-400">
+                Loading preview...
+              </div>
+            )}
           </div>
         </div>
       )}
