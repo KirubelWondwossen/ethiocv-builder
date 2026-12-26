@@ -34,16 +34,6 @@ function createInitialData(): CVData {
   };
 }
 
-const steps = [
-  "personal",
-  "objective",
-  "education",
-  "experience",
-  "skills",
-  "languages",
-  "references",
-];
-
 type EntryField = "education" | "experience" | "languages" | "references";
 
 type EntryTypes = {
@@ -53,18 +43,11 @@ type EntryTypes = {
 interface CvStore {
   templateKey: TemplateKey;
   language: CV["language"];
-  currentStep: number;
   data: CVData;
 
   // --- template & language ---
   setTemplate: (key: TemplateKey) => void;
   setLanguage: (lang: CV["language"]) => void;
-
-  // --- step navigation ---
-  steps: string[];
-  nextStep: () => void;
-  prevStep: () => void;
-  goToStep: (index: number) => void;
 
   // --- personal info (single object, partial updates) ---
   updatePersonal: (partial: Partial<Personal>) => void;
@@ -136,22 +119,11 @@ export const useCvStore = create<CvStore>()(
     (set, get) => ({
       templateKey: "classic",
       language: "en",
-      currentStep: 0,
       data: createInitialData(),
 
       // --- template & language ---
       setTemplate: (key) => set({ templateKey: key }),
       setLanguage: (lang) => set({ language: lang }),
-
-      // --- step navigation ---
-      steps,
-      nextStep: () =>
-        set((state) => ({
-          currentStep: Math.min(state.currentStep + 1, steps.length - 1),
-        })),
-      prevStep: () =>
-        set((state) => ({ currentStep: Math.max(state.currentStep - 1, 0) })),
-      goToStep: (index) => set({ currentStep: index }),
 
       // --- personal info (single object, partial updates) ---
       updatePersonal: (partial) =>
@@ -202,7 +174,6 @@ export const useCvStore = create<CvStore>()(
         set({
           templateKey: "classic",
           language: "en",
-          currentStep: 0,
           data: createInitialData(),
         }),
     }),

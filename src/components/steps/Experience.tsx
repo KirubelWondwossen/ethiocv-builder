@@ -53,6 +53,7 @@ function Experience({ errors = {} }: { errors?: ExperienceErrors }) {
             </span>
             <button
               type="button"
+              aria-label={`Remove experience entry ${index + 1}`}
               onClick={() => removeEntry("experience", index)}
               className="text-gray-400 hover:text-red-500 transition-colors"
             >

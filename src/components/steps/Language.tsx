@@ -41,7 +41,11 @@ function Language({ errors = {} }: { errors?: LanguageErrors }) {
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Languages</SectionHeader>
-      {arrayError && <p className="text-xs text-red-500">{arrayError}</p>}
+      {arrayError && (
+        <p aria-live="polite" className="text-xs text-red-500">
+          {arrayError}
+        </p>
+      )}
 
       {languages.map((_, index) => (
         <div
@@ -54,6 +58,7 @@ function Language({ errors = {} }: { errors?: LanguageErrors }) {
             </span>
             <button
               type="button"
+              aria-label={`Remove language ${index + 1}`}
               onClick={() => removeEntry("languages", index)}
               className="text-gray-400 hover:text-red-500 transition-colors"
             >

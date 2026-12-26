@@ -44,7 +44,11 @@ function Education({ errors = {} }: { errors?: EducationErrors }) {
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Education</SectionHeader>
-      {arrayError && <p className="text-xs text-red-500">{arrayError}</p>}
+      {arrayError && (
+        <p aria-live="polite" className="text-xs text-red-500">
+          {arrayError}
+        </p>
+      )}
 
       {education.map((_, index) => (
         <div
@@ -57,6 +61,7 @@ function Education({ errors = {} }: { errors?: EducationErrors }) {
             </span>
             <button
               type="button"
+              aria-label={`Remove education entry ${index + 1}`}
               onClick={() => removeEntry("education", index)}
               className="text-gray-400 hover:text-red-500 transition-colors"
             >

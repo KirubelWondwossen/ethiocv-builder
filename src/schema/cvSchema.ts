@@ -67,8 +67,10 @@ export const cvSchema = z.object({
 
   personal: personalSchema,
   objective: z
-    .string()
-    .min(10, "Write a short professional summary")
+    .union([
+      z.literal(""),
+      z.string().min(10, "Write a short professional summary"),
+    ])
     .optional(),
 
   education: z

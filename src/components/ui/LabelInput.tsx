@@ -122,7 +122,11 @@ export default function LabelInput(props: LabelInputProps) {
         />
       )}
 
-      {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
+      {error && (
+        <p aria-live="polite" className="text-xs text-red-500 mt-0.5">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

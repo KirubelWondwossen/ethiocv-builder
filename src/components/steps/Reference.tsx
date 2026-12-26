@@ -51,6 +51,7 @@ function Reference({ errors = {} }: { errors?: ReferenceErrors }) {
             </span>
             <button
               type="button"
+              aria-label={`Remove reference ${index + 1}`}
               onClick={() => removeEntry("references", index)}
               className="text-gray-400 hover:text-red-500 transition-colors"
             >
