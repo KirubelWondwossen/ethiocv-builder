@@ -10,7 +10,6 @@ const navLinks = [
   { text: "Features", link: "#features" },
   { text: "CV Templates", link: "#templates" },
   { text: "How it works", link: "#how-it-works" },
-  { text: "Pricing", link: "#pricing" },
 ];
 
 function Navbar() {
@@ -33,15 +32,8 @@ function Navbar() {
       </div>
 
       <div className="ml-auto hidden items-center gap-2 md:flex">
-        {/* <a
-          href="#login"
-          className="px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900"
-        >
-          Sign in
-        </a> */}
-
         <Link
-          href="#signup"
+          href="/builder"
           className="rounded-full bg-primary-500 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-600"
         >
           Build CV
@@ -93,14 +85,8 @@ function Navbar() {
 
           <div className="mt-2 flex flex-col gap-2 border-t border-gray-100 pt-2">
             <Link
-              href="#login"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
-            >
-              Sign in
-            </Link>
-
-            <Link
-              href="#signup"
+              href="/builder"
+              onClick={() => setOpen(false)}
               className="rounded-lg bg-primary-500 px-3 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-primary-600"
             >
               Build CV

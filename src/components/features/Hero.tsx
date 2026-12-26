@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { MoveRight } from "lucide-react";
 import Button from "../ui/Button";
 import Section from "../ui/Section";
 
 function Hero() {
+  const router = useRouter();
   return (
     <Section sectionId="hero" className={"items-center"}>
       <div className="w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row items-center gap-12 md:gap-8">
@@ -23,7 +25,11 @@ function Hero() {
             Build your AI-powered CV in minutes, no design skills needed.
           </h2>
 
-          <Button type="button" className="flex items-center gap-2">
+          <Button
+            type="button"
+            onClick={() => router.push("/builder")}
+            className="flex items-center gap-2"
+          >
             Build your CV <MoveRight className="w-5 h-5" />
           </Button>
         </div>

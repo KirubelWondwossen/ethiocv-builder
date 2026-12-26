@@ -1,13 +1,16 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
+import useCvStore from "@/store/useCvStore";
+import type { TemplateKey } from "@/schema/cvSchema";
 import CalssicTemplatePlaceholder from "./CalssicTemplatePlaceholder";
 import GovtTemplatePlaceholder from "./GovtTemplatePlaceholder";
 import DiasporaTemplatePlaceholder from "./DiasporaTemplatePlaceholder";
 
 type Template = {
-  key: string;
+  key: TemplateKey;
   name: string;
   tagline: string;
   Placeholder: ComponentType;
@@ -107,6 +110,9 @@ function TemplateCard({
 }
 
 export function TemplatesSection() {
+  const router = useRouter();
+  const setTemplate = useCvStore((state) => state.setTemplate);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
       {templates.map(({ key, ...template }) => (
@@ -114,7 +120,8 @@ export function TemplatesSection() {
           key={key}
           {...template}
           onSelect={() => {
-            // e.g. navigate('/builder', { state: { template: key } })
+            setTemplate(key);
+            router.push("/builder");
           }}
         />
       ))}
