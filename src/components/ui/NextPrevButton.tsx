@@ -1,21 +1,20 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type NextPrevButtonProps = {
   pos: number;
-  setPos: Dispatch<SetStateAction<number>>;
+  onPrev: () => void;
   onNext: () => void;
   isLast: boolean;
 };
 
-function NextPrevButton({ pos, setPos, onNext, isLast }: NextPrevButtonProps) {
+function NextPrevButton({ pos, onPrev, onNext, isLast }: NextPrevButtonProps) {
   return (
     <div className="flex items-center justify-between w-full mt-4 pt-4 border-t border-gray-100">
       <button
         type="button"
-        onClick={() => setPos((p) => p - 1)}
+        onClick={onPrev}
         disabled={pos === 0}
         className="flex items-center gap-1 text-sm sm:text-base font-semibold px-3 py-2 rounded-lg text-gray-700
         hover:bg-primary-100 hover:text-primary-600 transition-colors duration-200

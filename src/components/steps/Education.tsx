@@ -29,6 +29,7 @@ function Education({ errors = {} }: { errors?: EducationErrors }) {
   // errors.education comes from result.error.format() at the UserForm level
   // (see note below) — an array aligned with `education`, one entry per item.
   const entryErrors = errors.education ?? [];
+  const arrayError = errors.education?._errors?.[0];
 
   const bind = (index: number, key: keyof EducationEntry) => ({
     name: key,
@@ -43,6 +44,7 @@ function Education({ errors = {} }: { errors?: EducationErrors }) {
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Education</SectionHeader>
+      {arrayError && <p className="text-xs text-red-500">{arrayError}</p>}
 
       {education.map((_, index) => (
         <div

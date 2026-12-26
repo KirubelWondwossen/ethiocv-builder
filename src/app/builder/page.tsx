@@ -13,7 +13,7 @@ function Builder() {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push("/payment");
+    router.push("/download");
   };
 
   return (

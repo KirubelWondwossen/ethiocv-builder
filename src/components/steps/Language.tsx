@@ -26,6 +26,7 @@ function Language({ errors = {} }: { errors?: LanguageErrors }) {
   const removeEntry = useCvStore((state) => state.removeEntry);
 
   const entryErrors = errors.languages ?? [];
+  const arrayError = errors.languages?._errors?.[0];
 
   const bind = (index: number, key: keyof LanguageEntry) => ({
     name: key,
@@ -40,6 +41,7 @@ function Language({ errors = {} }: { errors?: LanguageErrors }) {
   return (
     <div className="flex flex-col gap-3 w-full">
       <SectionHeader className="text-start">Languages</SectionHeader>
+      {arrayError && <p className="text-xs text-red-500">{arrayError}</p>}
 
       {languages.map((_, index) => (
         <div

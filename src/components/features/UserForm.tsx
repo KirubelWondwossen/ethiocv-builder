@@ -18,6 +18,7 @@ import Skills from "@/components/steps/Skills";
 import Language from "@/components/steps/Language";
 import Reference from "@/components/steps/Reference";
 import useCvStore from "@/store/useCvStore";
+import { cvSchema } from "@/schema/cvSchema";
 import { stepSchemas, getStepData } from "@/schema/stepSchemas";
 import type { StepErrors } from "@/schema/formErrors";
 
@@ -52,6 +53,11 @@ function UserForm({ onSubmit, pos, setPos }: UserFormProps) {
       : result.error.format();
   })() as unknown as StepErrors;
 
+  const handlePrev = () => {
+    setAttempted(false);
+    setPos((p) => p - 1);
+  };
+
   const handleNext = () => {
     if (result.success) {
       setAttempted(false);
@@ -63,12 +69,22 @@ function UserForm({ onSubmit, pos, setPos }: UserFormProps) {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (result.success) {
+    const fullData = useCvStore.getState().getFullData();
+    const fullResult = cvSchema.safeParse(fullData);
+    if (fullResult.success) {
       setAttempted(false);
       onSubmit?.(e);
-    } else {
-      setAttempted(true);
+      return;
     }
+
+    const firstErrorStep = stepSchemas.findIndex(
+      (schema, index) =>
+        !schema.safeParse(getStepData(index, fullData)).success,
+    );
+    if (firstErrorStep !== -1 && firstErrorStep !== pos) {
+      setPos(firstErrorStep);
+    }
+    setAttempted(true);
   };
 
   return (
@@ -97,7 +113,7 @@ function UserForm({ onSubmit, pos, setPos }: UserFormProps) {
 
       <NextPrevButton
         pos={pos}
-        setPos={setPos}
+        onPrev={handlePrev}
         onNext={handleNext}
         isLast={pos === lastStep}
       />

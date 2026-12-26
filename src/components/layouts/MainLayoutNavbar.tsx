@@ -33,7 +33,7 @@ function MainLayoutNavbar() {
   );
 }
 
-function TemplateSelect({
+export function TemplateSelect({
   templateKey,
   onChange,
 }: {
