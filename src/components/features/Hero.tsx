@@ -13,7 +13,7 @@ function Hero() {
       <div className="w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row items-center gap-12 md:gap-8">
         <div className="w-full md:w-1/2 flex flex-col items-start text-left gap-5">
           <span className="text-sm font-medium text-primary-600 bg-primary-50 px-3 py-1 rounded-full">
-            AI-powered CV builder
+            Free online CV builder
           </span>
 
           <h1 className="font-sans font-bold text-3xl sm:text-4xl lg:text-5xl leading-tight text-gray-800">
@@ -22,7 +22,7 @@ function Hero() {
           </h1>
 
           <h2 className="text-gray-600 font-sans font-medium text-lg sm:text-xl leading-relaxed max-w-md">
-            Build your AI-powered CV in minutes, no design skills needed.
+            Build your CV in minutes, no design skills needed.
           </h2>
 
           <Button

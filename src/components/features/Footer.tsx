@@ -18,8 +18,8 @@ function Footer() {
         <div className="flex flex-col gap-4 pb-8">
           <Logo />
           <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-sm">
-            Build professional CVs in English and Amharic with beautifully
-            designed templates made for Ethiopian job seekers.
+            Build professional CVs for free with three templates made for
+            Ethiopian job seekers.
           </p>
         </div>
 

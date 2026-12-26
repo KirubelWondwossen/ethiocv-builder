@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  FilePenLine,
-  LayoutTemplate,
-  MonitorSmartphone,
-  Download,
-} from "lucide-react";
+import { Download, FilePenLine, MonitorSmartphone } from "lucide-react";
 import Section from "../ui/Section";
 import SectionHeader from "../ui/SectionHeader";
 
@@ -13,30 +8,23 @@ const steps = [
   {
     number: "01",
     icon: FilePenLine,
-    title: "Fill in your information",
+    title: "Fill the form",
     description:
-      "Enter your personal details, education, work experience, skills, and references using our guided form.",
+      "Enter your personal details, education, work experience, skills, languages, and references in our guided form.",
   },
   {
     number: "02",
-    icon: LayoutTemplate,
-    title: "Choose a template",
+    icon: MonitorSmartphone,
+    title: "Preview",
     description:
-      "Select between the Classic or Government CV template and choose your preferred language.",
+      "Watch your CV update live and switch anytime between the Classic, Government, and Diaspora templates.",
   },
   {
     number: "03",
-    icon: MonitorSmartphone,
-    title: "Preview your CV",
-    description:
-      "Watch your CV update instantly as you edit. Make changes until everything looks perfect.",
-  },
-  {
-    number: "04",
     icon: Download,
-    title: "Download PDF",
+    title: "Download",
     description:
-      "Complete the secure payment and download your professionally formatted PDF instantly.",
+      "Review your finished CV. In-browser PDF download is coming soon.",
   },
 ];
 
@@ -52,12 +40,12 @@ function HowItWorks() {
         </span>
 
         <SectionHeader>
-          Create your professional CV in four simple steps
+          Create your CV in three simple steps
         </SectionHeader>
 
         <h3 className="text-gray-600 font-sans font-medium text-base sm:text-xl leading-relaxed max-w-xl mb-12 sm:mb-16">
-          From entering your information to downloading a print-ready PDF, the
-          process is quick and straightforward.
+          Fill the form, preview across Classic, Government, and Diaspora
+          templates, and review your CV in minutes.
         </h3>
 
         <div className="w-full flex flex-col gap-10 sm:gap-12">

@@ -13,8 +13,8 @@ function TemplateShowCase() {
         </span>
         <SectionHeader>Choose a professional template</SectionHeader>
         <h3 className="text-gray-600 font-sans font-medium text-base sm:text-xl leading-relaxed max-w-xl mb-10 sm:mb-12">
-          Designed for Ethiopian job seekers with clean layouts, bilingual
-          support, and print-ready formatting.
+          Designed for Ethiopian job seekers with three clean layouts—Classic,
+          Government, and Diaspora.
         </h3>
         <TemplatesSection />
       </div>
