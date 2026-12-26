@@ -1,6 +1,5 @@
 "use client";
 
-// import { sampleCV } from "./sampleCV";
 import type { ReactNode } from "react";
 import type { CVData } from "@/schema/cvSchema";
 import { EmptyNote } from "@/utils/EmptyNote";
@@ -8,133 +7,26 @@ import { isBlank } from "@/utils/isBlank";
 import { hasEntries } from "@/utils/hasEntries";
 import { joinNonBlank } from "@/utils/joinNonBlank";
 import { getFullName } from "@/utils/getFullName";
-
-const sampleCV = {
-  personal: {
-    fullName: "Samuel Desta",
-    email: "samuel.desta@example.com",
-    phone: "+1 (206) 555-1234",
-    address: "Seattle, Washington, USA",
-
-    age: 27,
-    placeOfBirth: "Addis Ababa",
-    dateOfBirth: "1999-04-18",
-    dobEC: "1991-08-10",
-    sex: "Male",
-    nationality: "Ethiopian",
-    maritalStatus: "Single",
-  },
-
-  objective:
-    "Full-Stack Software Developer with experience building scalable web applications using React, Node.js, Express, and PostgreSQL. Passionate about delivering high-quality software, collaborating with cross-functional teams, and continuously learning modern technologies.",
-
-  education: [
-    {
-      institution: "Addis Ababa University",
-      certificate: "BSc",
-      field: "Computer Science",
-      place: "Addis Ababa",
-      yearEC: "2013 - 2016 E.C.",
-    },
-    {
-      institution: "freeCodeCamp",
-      certificate: "Professional Certificate",
-      field: "Full Stack Development",
-      place: "Online",
-      yearEC: "2024",
-    },
-  ],
-
-  experience: [
-    {
-      company: "BlueTech Solutions",
-      role: "Frontend Developer",
-      startDate: "Jan 2023",
-      endDate: "May 2024",
-      description:
-        "Built responsive React applications, collaborated with UI/UX designers, optimized application performance, and integrated REST APIs.",
-    },
-    {
-      company: "CloudBridge Technologies",
-      role: "Full Stack Developer",
-      startDate: "Jun 2024",
-      endDate: "Present",
-      description:
-        "Develop backend services using Node.js and PostgreSQL, design RESTful APIs, deploy applications with Docker, and mentor junior developers.",
-    },
-  ],
-
-  skills: {
-    technical: [
-      "JavaScript",
-      "TypeScript",
-      "React",
-      "Next.js",
-      "Tailwind CSS",
-      "Node.js",
-      "Express.js",
-      "PostgreSQL",
-      "MongoDB",
-      "Docker",
-      "Git",
-      "GitHub",
-      "AWS",
-    ],
-    soft: [
-      "Leadership",
-      "Communication",
-      "Problem Solving",
-      "Critical Thinking",
-      "Collaboration",
-      "Adaptability",
-    ],
-  },
-
-  languages: [
-    {
-      name: "English",
-      speaking: "Fluent",
-      reading: "Fluent",
-      writing: "Fluent",
-    },
-    {
-      name: "Amharic",
-      speaking: "Native",
-      reading: "Native",
-      writing: "Native",
-    },
-    {
-      name: "French",
-      speaking: "Intermediate",
-      reading: "Intermediate",
-      writing: "Basic",
-    },
-  ],
-
-  references: [
-    {
-      name: "Emily Johnson",
-      relationship: "Engineering Manager",
-      contact: "emily.johnson@bluetech.com",
-    },
-    {
-      name: "Michael Brown",
-      relationship: "Senior Software Engineer",
-      contact: "+1 (425) 555-7788",
-    },
-  ],
-} as unknown as CVData;
+import { sampleCV } from "./sampleCV";
 
 // International/diaspora style CV: two-column sidebar layout on wide
-// panels, stacking to a single column on narrow ones (@container-based,
-// so it responds to the actual panel width from react-resizable-panels).
-// International/diaspora style CV: two-column sidebar layout on wide
-// panels, stacking to a single column on narrow ones. Uses only the
-// fields common to all templates, same as Classic — no Government-only
-// personal fields here.
-export default function DiasporaTemplate({ data = sampleCV }: { data?: CVData }) {
-  const { personal, objective, education, experience, skills, languages } =
-    data;
+// panels, stacking to a single column on narrow ones (@container-based).
+// Uses only the fields common to all templates, same as Classic — no
+// Government-only personal fields here.
+export default function DiasporaTemplate({
+  data = sampleCV,
+}: {
+  data?: CVData;
+}) {
+  const {
+    personal,
+    objective,
+    education,
+    experience,
+    skills,
+    languages,
+    references,
+  } = data;
 
   const fullName = getFullName(personal);
 
@@ -179,15 +71,39 @@ export default function DiasporaTemplate({ data = sampleCV }: { data?: CVData })
           </SidebarSection>
 
           <SidebarSection title="Skills">
-            {hasEntries(skills?.technical) ? (
-              skills.technical.map((s, i) => (
-                <p
-                  key={i}
-                  className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5 wrap-break-word"
-                >
-                  {s}
-                </p>
-              ))
+            {hasEntries(skills?.technical) || hasEntries(skills?.soft) ? (
+              <div className="space-y-2">
+                {hasEntries(skills.technical) && (
+                  <div>
+                    <p className="text-emerald-200 text-[10px] @sm:text-xs font-medium mb-0.5">
+                      Technical
+                    </p>
+                    {skills.technical.map((s, i) => (
+                      <p
+                        key={i}
+                        className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5 wrap-break-word"
+                      >
+                        {s}
+                      </p>
+                    ))}
+                  </div>
+                )}
+                {hasEntries(skills.soft) && (
+                  <div>
+                    <p className="text-emerald-200 text-[10px] @sm:text-xs font-medium mb-0.5">
+                      Soft skills
+                    </p>
+                    {skills.soft.map((s, i) => (
+                      <p
+                        key={i}
+                        className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5 wrap-break-word"
+                      >
+                        {s}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <p className="text-emerald-300 text-[11px] @sm:text-xs italic">
                 No skills added yet.
@@ -197,14 +113,19 @@ export default function DiasporaTemplate({ data = sampleCV }: { data?: CVData })
 
           <SidebarSection title="Languages">
             {hasEntries(languages) ? (
-              languages.map((lang, i) => (
-                <p
-                  key={i}
-                  className="text-emerald-100 text-[11px] @sm:text-xs mb-0.5"
-                >
-                  {lang.name || "Language"} — {lang.speaking || "Level"}
-                </p>
-              ))
+              <div className="space-y-1.5">
+                {languages.map((lang, i) => (
+                  <div key={i}>
+                    <p className="text-emerald-100 text-[11px] @sm:text-xs font-medium">
+                      {lang.name || "Language"}
+                    </p>
+                    <p className="text-emerald-200 text-[10px] @sm:text-[11px]">
+                      Speaking: {lang.speaking || "—"} · Reading:{" "}
+                      {lang.reading || "—"} · Writing: {lang.writing || "—"}
+                    </p>
+                  </div>
+                ))}
+              </div>
             ) : (
               <p className="text-emerald-300 text-[11px] @sm:text-xs italic">
                 No languages added yet.
@@ -258,6 +179,19 @@ export default function DiasporaTemplate({ data = sampleCV }: { data?: CVData })
               ))
             ) : (
               <EmptyNote>No education added yet.</EmptyNote>
+            )}
+          </Section>
+
+          <Section title="References">
+            {hasEntries(references) ? (
+              references.map((ref, i) => (
+                <p key={i} className="mb-1 wrap-break-word">
+                  {ref.name || "Name"}, {ref.relationship || "Relationship"} —{" "}
+                  {ref.contact || "Contact"}
+                </p>
+              ))
+            ) : (
+              <EmptyNote>No references added yet.</EmptyNote>
             )}
           </Section>
         </main>

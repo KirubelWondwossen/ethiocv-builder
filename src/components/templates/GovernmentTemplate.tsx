@@ -6,111 +6,29 @@ import { EmptyNote } from "@/utils/EmptyNote";
 import { isBlank } from "@/utils/isBlank";
 import { hasEntries } from "@/utils/hasEntries";
 import { getFullName } from "@/utils/getFullName";
+import { sampleCV } from "./sampleCV";
 
-// import { sampleCV } from "./sampleCV";
-const sampleCV = {
-  personal: {
-    fullName: "Meseret Bekele",
-    email: "meseret.bekele@example.com",
-    phone: "+251 911 234 567",
-    address: "Hawassa, Ethiopia",
-    age: 29,
-    placeOfBirth: "Debre Markos",
-    dateOfBirth: "1997-08-15",
-    dobEC: "1989-12-07",
-    sex: "Female",
-    nationality: "Ethiopian",
-    maritalStatus: "Single",
-  },
-
-  objective:
-    "To obtain a civil service position where I can apply my education, administrative skills, and commitment to public service for the benefit of the organization and the community.",
-
-  education: [
-    {
-      institution: "Addis Ababa University",
-      certificate: "BSc",
-      field: "Information Systems",
-      place: "Addis Ababa",
-      yearEC: "2009 - 2012 E.C.",
-    },
-    {
-      institution: "Ethiopian Civil Service University",
-      certificate: "Diploma",
-      field: "Public Administration",
-      place: "Addis Ababa",
-      yearEC: "2013 E.C.",
-    },
-  ],
-
-  experience: [
-    {
-      company: "Ministry of Innovation and Technology",
-      role: "ICT Officer",
-      startDate: "2021",
-      endDate: "Present",
-      description:
-        "Provide technical support, maintain office systems, and prepare digital reports for government departments.",
-    },
-  ],
-
-  skills: {
-    technical: [
-      "Microsoft Office",
-      "Database Management",
-      "Computer Maintenance",
-      "Internet & Email",
-      "Data Entry",
-    ],
-    soft: [
-      "Communication",
-      "Teamwork",
-      "Problem Solving",
-      "Leadership",
-      "Time Management",
-    ],
-  },
-
-  languages: [
-    {
-      name: "Amharic",
-      speaking: "Excellent",
-      reading: "Excellent",
-      writing: "Excellent",
-    },
-    {
-      name: "English",
-      speaking: "Very Good",
-      reading: "Very Good",
-      writing: "Good",
-    },
-    {
-      name: "Afaan Oromo",
-      speaking: "Good",
-      reading: "Fair",
-      writing: "Fair",
-    },
-  ],
-
-  references: [
-    {
-      name: "Alemayehu Tadesse",
-      relationship: "Department Head",
-      contact: "+251 911 987 654",
-    },
-  ],
-} as unknown as CVData;
-
-// Civil service style CV: numbered personal-info fields and a bordered
-// education table. @container-based so the info grid collapses to one
-// column and tables scroll horizontally at narrow panel widths.
+// Civil service style CV: numbered sections and bordered tables.
+// @container-based so the info grid collapses to one column and tables
+// scroll horizontally at narrow panel widths.
 //
 // This is the one template that uses the Government-only fields (age,
-// placeOfBirth, dobEC, sex, nationality, maritalStatus) — Classic and
-// Diaspora simply never read them. Blank optional fields are filtered
-// out of the info grid rather than shown as "Age: " with nothing after it.
-export default function GovernmentTemplate({ data = sampleCV }: { data?: CVData }) {
-  const { personal, education, skills, languages } = data;
+// placeOfBirth, dobEC, sex, nationality, maritalStatus). Blank optional
+// fields are filtered out of the info grid rather than shown empty.
+export default function GovernmentTemplate({
+  data = sampleCV,
+}: {
+  data?: CVData;
+}) {
+  const {
+    personal,
+    objective,
+    education,
+    experience,
+    skills,
+    languages,
+    references,
+  } = data;
 
   const allInfoRows: Array<[string, string | number | undefined]> = [
     ["Full name", getFullName(personal)],
@@ -139,7 +57,15 @@ export default function GovernmentTemplate({ data = sampleCV }: { data?: CVData 
           )}
         </Field>
 
-        <Field n="2" label="Educational background">
+        <Field n="2" label="Objective">
+          {isBlank(objective) ? (
+            <EmptyNote>Add a short professional summary.</EmptyNote>
+          ) : (
+            <p>{objective}</p>
+          )}
+        </Field>
+
+        <Field n="3" label="Educational background">
           {hasEntries(education) ? (
             <div className="overflow-x-auto -mx-1 px-1">
               <table className="w-full min-w-120 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
@@ -170,18 +96,42 @@ export default function GovernmentTemplate({ data = sampleCV }: { data?: CVData 
           )}
         </Field>
 
-        <Field n="3" label="Qualifications">
+        <Field n="4" label="Qualifications">
           {hasEntries(education) ? (
-            <p>
-              {education[0].certificate || "Certificate"} in{" "}
-              {education[0].field || "field of study"}
-            </p>
+            <ul className="list-disc list-inside space-y-0.5">
+              {education.map((ed, i) => (
+                <li key={i}>
+                  {ed.certificate || "Certificate"} in{" "}
+                  {ed.field || "field of study"}
+                </li>
+              ))}
+            </ul>
           ) : (
             <EmptyNote>Add education to see your qualifications.</EmptyNote>
           )}
         </Field>
 
-        <Field n="4" label="Language skills">
+        <Field n="5" label="Work experience">
+          {hasEntries(experience) ? (
+            <div className="space-y-2.5 mt-1">
+              {experience.map((exp, i) => (
+                <div key={i}>
+                  <p className="font-medium">
+                    {exp.role || "Role"}, {exp.company || "Company"}
+                  </p>
+                  <p className="text-gray-500 text-[11px] @sm:text-xs">
+                    {exp.startDate || "Start"} — {exp.endDate || "End"}
+                  </p>
+                  {!isBlank(exp.description) && <p>{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyNote>No work experience added yet.</EmptyNote>
+          )}
+        </Field>
+
+        <Field n="6" label="Language skills">
           {hasEntries(languages) ? (
             <div className="overflow-x-auto -mx-1 px-1">
               <table className="w-full min-w-90 @lg:min-w-0 text-[11px] @sm:text-xs border border-gray-400 border-collapse mt-2">
@@ -210,13 +160,28 @@ export default function GovernmentTemplate({ data = sampleCV }: { data?: CVData 
           )}
         </Field>
 
-        <Field n="5" label="Skills">
+        <Field n="7" label="Skills">
           {hasEntries(skills?.technical) || hasEntries(skills?.soft) ? (
             <p className="wrap-break-word">
               {[...(skills.technical ?? []), ...(skills.soft ?? [])].join(", ")}
             </p>
           ) : (
             <EmptyNote>No skills added yet.</EmptyNote>
+          )}
+        </Field>
+
+        <Field n="8" label="References">
+          {hasEntries(references) ? (
+            <div className="space-y-1">
+              {references.map((ref, i) => (
+                <p key={i} className="wrap-break-word">
+                  {ref.name || "Name"}, {ref.relationship || "Relationship"} —{" "}
+                  {ref.contact || "Contact"}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <EmptyNote>No references added yet.</EmptyNote>
           )}
         </Field>
       </div>
