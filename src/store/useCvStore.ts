@@ -17,7 +17,6 @@ const initialData: CVData = {
     address: "",
     age: undefined,
     placeOfBirth: "",
-    dateOfBirth: "",
     dobEC: "",
     sex: undefined,
     nationality: "",

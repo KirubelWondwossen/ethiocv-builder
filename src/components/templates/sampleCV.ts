@@ -10,7 +10,6 @@ export const sampleCV: CVData = {
     address: "Bole, Addis Ababa, Ethiopia",
     age: 26,
     placeOfBirth: "Bahir Dar",
-    dateOfBirth: "2000-05-12",
     dobEC: "04/09/1992 E.C.",
     sex: "Male",
     nationality: "Ethiopian",

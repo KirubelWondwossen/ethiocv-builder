@@ -15,7 +15,6 @@ export const personalSchema = z.object({
   // Government-template fields — optional everywhere else
   age: z.coerce.number().int().positive().optional(),
   placeOfBirth: z.string().optional(),
-  dateOfBirth: z.string().optional(), // ISO date, e.g. '1998-03-14'
   dobEC: z.string().optional(), // Ethiopian calendar date, e.g. '6/7/1990 E.C.'
   sex: z.enum(["Male", "Female"]).optional(),
   nationality: z.string().optional(),

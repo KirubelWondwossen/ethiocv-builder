@@ -18,8 +18,16 @@ function PersonalInfo({ errors = {} }: { errors?: PersonalFieldErrors }) {
   const bind = (key: keyof Personal) => ({
     name: key,
     value: personal[key] ?? "",
-    onChange: (e: FieldChangeEvent) =>
-      updatePersonal({ [key]: e.target.value } as Partial<Personal>),
+    onChange: (e: FieldChangeEvent) => {
+      const value = e.target.value;
+      if (key === "age") {
+        updatePersonal({
+          age: value === "" ? undefined : Number(value),
+        });
+        return;
+      }
+      updatePersonal({ [key]: value } as Partial<Personal>);
+    },
     error: errors[key]?.[0],
   });
 
@@ -50,9 +58,9 @@ function PersonalInfo({ errors = {} }: { errors?: PersonalFieldErrors }) {
         <LabelInput label="Age" type="number" {...bind("age")} />
         <LabelInput label="Place of birth" {...bind("placeOfBirth")} />
         <LabelInput
-          label="Date of birth"
-          type="date"
-          {...bind("dateOfBirth")}
+          label="Date of birth (E.C.)"
+          placeholder="e.g. 06/07/1990 E.C."
+          {...bind("dobEC")}
         />
       </div>
 
