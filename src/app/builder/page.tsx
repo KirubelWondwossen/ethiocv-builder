@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { Eye, FilePenLine, RotateCcw, Sparkles } from "lucide-react";
 import MainContainer from "@/components/layouts/MainContainer";
 import MainLayoutNavbar from "@/components/layouts/MainLayoutNavbar";
 import UserForm from "@/components/features/UserForm";
@@ -12,6 +12,7 @@ import useCvStore from "@/store/useCvStore";
 
 function Builder() {
   const [pos, setPos] = useState(0);
+  const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const router = useRouter();
   const setData = useCvStore((state) => state.setData);
   const reset = useCvStore((state) => state.reset);
@@ -44,8 +45,47 @@ function Builder() {
         </div>
       </header>
 
-      <div className="w-full max-w-7xl mx-auto flex flex-col-reverse md:flex-row gap-8 md:gap-10 px-6 md:px-12 lg:px-20 py-8 md:py-12">
-        <div className="flex flex-col items-start gap-2 w-full flex-1 min-w-0">
+      <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row gap-6 md:gap-10 px-6 md:px-12 lg:px-20 py-6 md:py-12">
+        <div
+          role="tablist"
+          aria-label="Builder view"
+          className="flex md:hidden w-full rounded-full bg-gray-100 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === "edit"}
+            onClick={() => setMobileTab("edit")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium transition-colors cursor-pointer ${
+              mobileTab === "edit"
+                ? "bg-white text-gray-900 shadow-sm"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <FilePenLine size={15} />
+            <span>Edit</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === "preview"}
+            onClick={() => setMobileTab("preview")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium transition-colors cursor-pointer ${
+              mobileTab === "preview"
+                ? "bg-white text-gray-900 shadow-sm"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Eye size={15} />
+            <span>Preview</span>
+          </button>
+        </div>
+
+        <div
+          className={`${
+            mobileTab === "edit" ? "flex" : "hidden"
+          } md:flex flex-col items-start gap-2 w-full flex-1 min-w-0`}
+        >
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <button
               type="button"
@@ -68,7 +108,9 @@ function Builder() {
           <UserForm onSubmit={handleSubmit} pos={pos} setPos={setPos} />
         </div>
 
-        <TemplatePreview />
+        <TemplatePreview
+          className={mobileTab === "preview" ? "block" : "hidden md:block"}
+        />
       </div>
     </MainContainer>
   );
